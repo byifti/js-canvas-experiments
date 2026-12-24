@@ -26,5 +26,5 @@ A collection of my JavaScript graphics / canvas experiments
 - Spinning Cube (3D)
 - Spinning Pyramid (3D)
 - Spinning Sphere (3D)
-- Spinning Cylinder (3D)
-- Spinning Cone (3D)
+- Spinning Cylinder (3D) (ONGOING)
+- Spinning Cone (3D) (ONGOING)
