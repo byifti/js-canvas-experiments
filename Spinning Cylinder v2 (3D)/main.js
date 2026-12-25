@@ -3,7 +3,6 @@ const ctx = screen.getContext("2d");
 
 const r1 = 2; // radius of cylinder
 const height = 10;
-const rStep = 0.1; 
 
 const thetaStep = 1 * Math.PI / 180;
 const hStep = 0.3;
@@ -12,6 +11,14 @@ let cameraDistance = 45;
 
 let aX = 1 * Math.PI/180;
 let bZ = 1 * Math.PI/180;
+
+const cellSize = 10;
+const gridRow = Math.floor(screen.height / cellSize); // More row = more height // This is my canvas' height translated from px scale to grid scale 
+const gridColumn = Math.floor(screen.width / cellSize) // More column = more wdith // This is my canvas' width translated from px scale to grid scale 
+const arraySize = gridRow * gridColumn;
+const depth = new Array(arraySize).fill(0);
+const glyphs = new Array(arraySize).fill(" ");
+const brightness = [".", ",", "-", "~", ":", ";", "=", "!", "*", "#", "$", "@"];
 
 function animateCylinder()
 {
