@@ -3,7 +3,6 @@ const ctx = screen.getContext("2d");
 
 const r1 = 2; // radius of cylinder
 const height = 10;
-const r2 = 3; // offset from y
 const rStep = 0.1; 
 
 const thetaStep = 1 * Math.PI / 180;
@@ -27,7 +26,7 @@ function animateCylinder()
       let cosTheta = Math.cos(theta);
       let sinTheta = Math.sin(theta);
 
-      let circleX = r2 + r1*cosTheta;
+      let circleX = r1*cosTheta;
       let circleZ = r1*sinTheta;
 
       let sinA = Math.sin(aX);
