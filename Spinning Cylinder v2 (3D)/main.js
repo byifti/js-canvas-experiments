@@ -1,8 +1,8 @@
 const screen = document.getElementById("screen");
 const ctx = screen.getContext("2d");
 
-const r1 = 2; // radius of cylinder
-const height = 10;
+const r1 = 3; // radius of cylinder
+const height = 8;
 const radiusStep = 0.5;
 const thetaStep = 1 * Math.PI / 180;
 const hStep = 0.3;
@@ -27,7 +27,8 @@ function animateCylinder()
    
    ctx.save();
 
-   ctx.translate(screen.width/2, screen.height/1.5)
+   depth.fill(0);
+   glyphs.fill(" ");
 
    for(let theta = 0; theta <= 2*Math.PI; theta+=thetaStep)
    {
@@ -51,26 +52,8 @@ function animateCylinder()
          let cylinderZ = h*sinA+circleZ*cosA;
 
          let [projectedX,projectedY] = projectedCords(cylinderX, cylinderY, cylinderZ);
-
-         // renderCylinder(projectedX, projectedY);
-
-         function translateGridPositions(canvasXcords, canvasYcords) // THis turns 2d projection cords into projected grid positions of the grid ruler
-         {
-            const gridX = Math.floor((canvasXcords + screen.width / 2) / cellSize);
-            const gridY = Math.floor((canvasYcords + screen.height / 2) / cellSize);
-            return [gridX, gridY]
-         }
-
-         let [projectedGridX, projectedGridY] = translateGridPositions(projectedX, projectedY);
-
-         // Calculate luminance (x, y, z) of Cylinder and (lighting position)'s dot product
-
-         if (projectedGridX < 0 || projectedGridX >= gridColumn || projectedGridY < 0 || projectedGridY >= gridRow) // Checks if the projected grid is out of the screen/canvas
-         {
-            continue;
-         }
-
-         let index = projectedGridX + gridColumn * projectedGridY; // Turns 2d (X,Y) grid position into 1d number for array index
+         
+         renderAscii(cylinderX, cylinderY, cylinderZ, projectedX, projectedY);
 
       }
 
@@ -98,7 +81,9 @@ function animateCylinder()
             let cylinderZ = surfaceHeight*sinA+circleZ*cosA;
 
             let [projectedX,projectedY] = projectedCords(cylinderX, cylinderY, cylinderZ);
-            // renderCylinder(projectedX, projectedY);
+
+            renderAscii(cylinderX, cylinderY, cylinderZ, projectedX, projectedY);
+
          }
       }
 
@@ -109,7 +94,45 @@ function animateCylinder()
          return [projectedX, -projectedY];
       };
 
+      function translateGridPositions(canvasXcords, canvasYcords) // THis turns 2d projection cords into projected grid positions of the grid ruler
+      {
+         const gridX = Math.floor((canvasXcords + screen.width / 2) / cellSize);
+         const gridY = Math.floor((canvasYcords + screen.height / 2) / cellSize);
+         return [gridX, gridY]
+      }
+
+      function renderAscii(cordsX,cordsY,cordsZ, projectedX, projectedY)
+      {
+         let inverseZ = 1 / (cordsZ + cameraDistance);
+
+         const luminance = - 3 * cordsX - cordsZ; // raw range: [-3.162, +3.162]
+         const normalized = Math.min(1, Math.max(0, luminance) / Math.sqrt(10));
+
+         let [projectedGridX, projectedGridY] = translateGridPositions(projectedX, projectedY);
+
+         if (projectedGridX < 0 || projectedGridX >= gridColumn || projectedGridY < 0 || projectedGridY >= gridRow) // Checks if the projected grid is out of the screen/canvas
+         {
+            return;
+         }
+
+         let index = projectedGridX + gridColumn * projectedGridY; // Turns 2d (X,Y) grid position into 1d number for array index
+
+         if(inverseZ>depth[index])
+         {
+            depth[index] = inverseZ;
+
+            
+            const maxIndex = brightness.length - 1;
+            const brightnessIndex = Math.min(maxIndex, Math.floor(normalized*maxIndex));
+            
+            glyphs[index] = brightness[brightnessIndex];
+
+         }
+      }
+
    }
+
+   renderCylinder()
 
    ctx.restore();
 
@@ -122,8 +145,19 @@ function animateCylinder()
 
 animateCylinder()
 
-function renderCylinder(x, y)
+function renderCylinder()
 {
-   ctx.fillStyle = "#ffffff" 
-   ctx.fillRect(x,y,1,1);
+   ctx.font = `${cellSize}px monospace`;
+   ctx.textBaseline = "top";
+   ctx.fillStyle = "#ffffff";
+
+   for (let i = 0; i < glyphs.length; i++) 
+   {
+      const ch = glyphs[i];
+      if (ch === " ") continue;
+
+      const col = i % gridColumn;
+      const row = Math.floor(i / gridColumn);
+      ctx.fillText(ch, col * cellSize, row * cellSize);
+   }
 };
