@@ -82,7 +82,7 @@ function animateDonut()
          // calculate luminance
          let luminance = cosPhi*cosTheta*sinB - cosA*cosTheta*sinPhi - sinA*sinTheta + cosB*(cosA*sinTheta - cosTheta*sinA*sinPhi);
 
-         if (projectedGridX < 0 || projectedGridX >= gridColumn || projectedGridY < 0 || projectedGridY >= gridRow) 
+         if (projectedGridX < 0 || projectedGridX >= gridColumn || projectedGridY < 0 || projectedGridY >= gridRow) // Checks if the projected grid is out of the screen/canvas
          {
             continue;
          }

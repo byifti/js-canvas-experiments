@@ -50,13 +50,13 @@ function animateCylinder()
       let h = 0
       if(h === 0)
       {
-         drawSurface(h)
+         drawSurface(h);
       }
    
       h = height;
       if(h === height)
       {
-         drawSurface(h)
+         drawSurface(h);
       }
 
       function drawSurface(surfaceHeight)

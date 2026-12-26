@@ -3,9 +3,10 @@ const ctx = screen.getContext("2d");
 
 const r1 = 2; // radius of cylinder
 const height = 10;
-
+const radiusStep = 0.5;
 const thetaStep = 1 * Math.PI / 180;
 const hStep = 0.3;
+
 const scale = Math.min(screen.width, screen.height) * 0.06
 let cameraDistance = 45;
 
@@ -44,22 +45,69 @@ function animateCylinder()
 
       for(let h=0; h<=height; h+=hStep)
       {
+
          let cylinderX = circleX * cosB - (h*cosA-circleZ*sinA)*sinB;
          let cylinderY = circleX * sinB + (h*cosA-circleZ*sinA)*cosB;
          let cylinderZ = h*sinA+circleZ*cosA;
-      
-         function projectedCords(x, y, z)
-         {
-            let projectedX = scale * cameraDistance * x / (cameraDistance + z);
-            let projectedY = scale * cameraDistance * y / (cameraDistance + z);
-            return [projectedX, -projectedY];
-         };
 
          let [projectedX,projectedY] = projectedCords(cylinderX, cylinderY, cylinderZ);
 
-         renderCylinder(projectedX, projectedY);
+         // renderCylinder(projectedX, projectedY);
+
+         function translateGridPositions(canvasXcords, canvasYcords) // THis turns 2d projection cords into projected grid positions of the grid ruler
+         {
+            const gridX = Math.floor((canvasXcords + screen.width / 2) / cellSize);
+            const gridY = Math.floor((canvasYcords + screen.height / 2) / cellSize);
+            return [gridX, gridY]
+         }
+
+         let [projectedGridX, projectedGridY] = translateGridPositions(projectedX, projectedY);
+
+         // Calculate luminance (x, y, z) of Cylinder and (lighting position)'s dot product
+
+         if (projectedGridX < 0 || projectedGridX >= gridColumn || projectedGridY < 0 || projectedGridY >= gridRow) // Checks if the projected grid is out of the screen/canvas
+         {
+            continue;
+         }
+
+         let index = projectedGridX + gridColumn * projectedGridY; // Turns 2d (X,Y) grid position into 1d number for array index
 
       }
+
+      let h = 0
+      if(h === 0)
+      {
+         drawSurface(h)
+      }
+   
+      h = height;
+      if(h === height)
+      {
+         drawSurface(h)
+      }
+
+      function drawSurface(surfaceHeight)
+      {
+         for(let radius = 0; radius<=r1; radius+=radiusStep)
+         {
+            let circleX = radius*cosTheta;
+            let circleZ = radius*sinTheta;
+
+            let cylinderX = circleX * cosB - (surfaceHeight*cosA-circleZ*sinA)*sinB;
+            let cylinderY = circleX * sinB + (surfaceHeight*cosA-circleZ*sinA)*cosB;
+            let cylinderZ = surfaceHeight*sinA+circleZ*cosA;
+
+            let [projectedX,projectedY] = projectedCords(cylinderX, cylinderY, cylinderZ);
+            // renderCylinder(projectedX, projectedY);
+         }
+      }
+
+      function projectedCords(x, y, z)
+      {
+         let projectedX = scale * cameraDistance * x / (cameraDistance + z);
+         let projectedY = scale * cameraDistance * y / (cameraDistance + z);
+         return [projectedX, -projectedY];
+      };
 
    }
 
