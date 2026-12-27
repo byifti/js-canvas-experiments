@@ -2,11 +2,22 @@ const screen = document.getElementById("screen");
 const ctx = screen.getContext("2d");
 
 const vertices = [
-
-]
+   {x: 0, y: 16.329, z: 0},       // Top vertex
+   {x: 10, y: 0, z: 5.774},      // Base vertices
+   {x: -10, y: 0, z: 5.774},     
+   {x: 0, y: 0, z: -11.547}     
+];
 
 const edges = [
+   // Base
+   [1,2],
+   [2,3],
+   [3,1],
 
+   // Faces
+   [3,0],
+   [0,1],
+   [0,2]
 ];
 
 const rotation = {
@@ -43,7 +54,7 @@ let aX = 0; // x axis rotation angle
 let bY = 0; // y axis rotation angle
 let cZ = 0; // z axis rotation angle
 
-const scale = Math.min(screen.width, screen.height) * 0.01;
+const scale = Math.min(screen.width, screen.height) * 0.025;
 let cameraDistance = 20;
 
 
@@ -57,8 +68,8 @@ function spinningPyramid()
 
    ctx.restore();
 
-   // aX += 1; // These control speed of rotation
-   // bY += 1;
+    aX += 0.1; // These control speed of rotation
+    bY += 1;
    // cZ += 1;
 
    requestAnimationFrame(spinningPyramid);
@@ -91,6 +102,7 @@ function drawWireframe()
       let [projectedX2, projectedY2] = projectedCords(x2, y2, z2);
 
       drawEdge(projectedX1, projectedY1, projectedX2, projectedY2);
+      drawVertices(projectedX1, projectedY1)
 
    }
 

@@ -13,8 +13,9 @@ A collection of my JavaScript graphics / canvas experiments
 - Spinning Cylinder ascii (3D)
 - Spinning Sphere (3D)
 - Spinning Sphere ascii (3D)
-- Spinning Cube (3D)
 - Spinning Cone (3D)
+- Spinning Cube (3D)
+- Spinning Pyramid (3D)
 
 ## Technologies
 
@@ -30,5 +31,5 @@ A collection of my JavaScript graphics / canvas experiments
 ## To do's
 
 - Spinning Cube ascii (3D) 
-- Spinning Pyramid (3D)
+- Spinning Pyramid ascii (3D)
 - Spinning Cone ascii (3D) 
