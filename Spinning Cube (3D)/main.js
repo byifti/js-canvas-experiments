@@ -64,25 +64,33 @@ const rotation = {
    }
 }
 
+let aX = 0; // x axis rotation angle
+let bY = 0; // y axis rotation angle
+let cZ = 0; // z axis rotation angle
+
 const scale = Math.min(screen.width, screen.height) * 0.01;
 let cameraDistance = 20;
 
-ctx.translate(screen.width/2, screen.height/2)
 
-for (const vertex of vertices) {
+function spinningCube()
+{  
+   ctx.clearRect(0, 0, screen.width, screen.height);
+   ctx.save();
+   ctx.translate(screen.width/2, screen.height/2);
 
-  let [projectedX, projectedY] = projectedCords(vertex.x, vertex.y, vertex.z);
-  
-  drawVertices(projectedX, projectedY);
+   drawWireframe();
+
+   ctx.restore();
+
+   aX += 1; // These control speed of rotation
+   bY += 1;
+   cZ += 1;
+
+   requestAnimationFrame(spinningCube);
 
 }
 
-function projectedCords(x, y, z)
-{
-   let projectedX = scale * cameraDistance * x / (cameraDistance + z);
-   let projectedY = scale * cameraDistance * y / (cameraDistance + z);
-   return [projectedX, -projectedY];
-};
+spinningCube();
 
 function drawWireframe()
 {
@@ -95,6 +103,15 @@ function drawWireframe()
       let [x1, y1, z1] = [vertex1.x, vertex1.y, vertex1.z];
       let [x2, y2, z2] = [vertex2.x, vertex2.y, vertex2.z];
 
+      [x1, y1, z1] = rotation.xRotation(x1, y1, z1, aX);
+      [x2, y2, z2] = rotation.xRotation(x2, y2, z2, aX);
+
+      [x1, y1, z1] = rotation.yRotation(x1, y1, z1, -bY);
+      [x2, y2, z2] = rotation.yRotation(x2, y2, z2, -bY);
+
+      [x1, y1, z1] = rotation.zRotation(x1, y1, z1, cZ);
+      [x2, y2, z2] = rotation.zRotation(x2, y2, z2, cZ);
+
       let [projectedX1, projectedY1] = projectedCords(x1, y1, z1);
       let [projectedX2, projectedY2] = projectedCords(x2, y2, z2);
 
@@ -104,7 +121,13 @@ function drawWireframe()
 
 }
 
-drawWireframe();
+function drawVertices(x, y)
+{
+   ctx.beginPath(); 
+   ctx.arc(x, y, 5, 0, 2*Math.PI);
+   ctx.fillStyle = "#ab0000";
+   ctx.fill(); 
+}
 
 function drawEdge(x1, y1, x2, y2)
 {
@@ -116,10 +139,9 @@ function drawEdge(x1, y1, x2, y2)
    ctx.stroke();
 };
 
-function drawVertices(x, y)
+function projectedCords(x, y, z)
 {
-   ctx.beginPath(); 
-   ctx.arc(x, y, 5, 0, 2*Math.PI);
-   ctx.fillStyle = "#ab0000";
-   ctx.fill(); 
-}
+   let projectedX = scale * cameraDistance * x / (cameraDistance + z);
+   let projectedY = scale * cameraDistance * y / (cameraDistance + z);
+   return [projectedX, -projectedY];
+};
