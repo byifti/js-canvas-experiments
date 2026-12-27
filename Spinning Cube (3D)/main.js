@@ -12,6 +12,28 @@ const vertices = [
    {x: -10, y: -10, z:-10}, // 7
 ]
 
+const edges = [
+   // Front face
+   [0, 1],
+   [1, 3],
+   [3, 2],
+   [2, 0],
+
+   // Back face
+
+   [4, 5],
+   [5, 7],
+   [7, 6],
+   [6, 4],
+
+   // Side faces
+
+   [0, 4],
+   [1, 5],
+   [2, 6],
+   [3, 7]
+];
+
 const rotation = {
    xRotation(x, y, z, theta) // Using x rotation matrix
    {
@@ -62,12 +84,42 @@ function projectedCords(x, y, z)
    return [projectedX, -projectedY];
 };
 
+function drawWireframe()
+{
+   for(let i=0; i<=(edges.length-1); i++)
+   {
+      let vertexIndex1 = edges[i][0];
+      let vertexIndex2 = edges[i][1];
+      let vertex1 = vertices[vertexIndex1];
+      let vertex2 = vertices[vertexIndex2];
+      let [x1, y1, z1] = [vertex1.x, vertex1.y, vertex1.z];
+      let [x2, y2, z2] = [vertex2.x, vertex2.y, vertex2.z];
 
+      let [projectedX1, projectedY1] = projectedCords(x1, y1, z1);
+      let [projectedX2, projectedY2] = projectedCords(x2, y2, z2);
+
+      drawEdge(projectedX1, projectedY1, projectedX2, projectedY2);
+
+   }
+
+}
+
+drawWireframe();
+
+function drawEdge(x1, y1, x2, y2)
+{
+   ctx.beginPath();
+   ctx.moveTo(x1, y1);
+   ctx.lineTo(x2, y2);
+   ctx.strokeStyle = "#ffffff";
+   ctx.lineWidth = 2;
+   ctx.stroke();
+};
 
 function drawVertices(x, y)
 {
    ctx.beginPath(); 
-   ctx.arc(x, y, 3, 0, 2*Math.PI);
-   ctx.fillStyle = "#ffffff";
+   ctx.arc(x, y, 5, 0, 2*Math.PI);
+   ctx.fillStyle = "#ab0000";
    ctx.fill(); 
 }
